@@ -58,6 +58,7 @@ export function normalizeJob(job: Partial<JobSettings> & Record<string, unknown>
     wireWatts: job.wireWatts === undefined ? d.wireWatts : job.wireWatts,
     wireDiameter: job.wireDiameter === undefined ? d.wireDiameter : job.wireDiameter,
     minSpeed: job.minSpeed === undefined ? d.minSpeed : job.minSpeed,
+    minThickness: job.minThickness ?? d.minThickness,
     sync: job.sync ?? null,
     contours: { ...d.contours, ...(job.contours ?? {}) },
     plan: job.plan ?? null,
@@ -118,6 +119,7 @@ export function validateMaterial(m: MaterialPreset): string[] {
   if (m.wireWatts !== undefined && !(m.wireWatts >= 0)) e.push('Wire power cannot be negative.');
   if (m.wireDiameter !== undefined && !(m.wireDiameter > 0)) e.push('Wire diameter must be more than 0.');
   if (m.minSpeed !== undefined && !(m.minSpeed >= 0)) e.push('Minimum feed speed cannot be negative.');
+  if (m.minThickness !== undefined && !(m.minThickness >= 0)) e.push('Minimum part thickness cannot be negative.');
   if (m.kerfTable?.some((p) => !(p.speed > 0) || !(p.kerf >= 0))) e.push('Kerf table rows need a positive speed and a kerf of 0 or more.');
   return e;
 }

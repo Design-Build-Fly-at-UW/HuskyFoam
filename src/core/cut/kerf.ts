@@ -10,6 +10,8 @@ export interface Station {
   boundary: boolean;
   /** Set by offsetStations: part of the corner (arc or single miter point) at the segment's start split. */
   corner?: boolean;
+  /** A sharp corner that is not a split (e.g. a flat TE made by thickening): gets a corner arc like a split. */
+  edge?: boolean;
 }
 
 const EPS = 1e-9;
@@ -107,11 +109,16 @@ export function offsetStations(
   const R = stations.map((s) => s.r);
   const T = stations.map((s) => s.t);
   const out: Station[] = [];
+  // A face whose point repeats the previous station's holds where it is while the other face
+  // moves (e.g. a TE that only one face opens into a flat end): no second corner arc.
+  const held = (P: Vec2[], i: number) => i > 0 && dist(P[i], P[i - 1]) <= EPS && out.length > 0;
   stations.forEach((s, i) => {
     const kr = side === 'none' ? 0 : kerfRoot(i, s.seg);
     const kt = side === 'none' ? 0 : kerfTip(i, s.seg);
-    const cr = sideCorner(R, i, kr / 2, s.boundary, closed);
-    const ct = sideCorner(T, i, kt / 2, s.boundary, closed);
+    const sharp = s.boundary || !!s.edge;
+    const prev = out[out.length - 1];
+    const cr = held(R, i) ? { at: () => prev.r, arcCount: 0 } : sideCorner(R, i, kr / 2, sharp, closed);
+    const ct = held(T, i) ? { at: () => prev.t, arcCount: 0 } : sideCorner(T, i, kt / 2, sharp, closed);
     const m = Math.max(cr.arcCount, ct.arcCount);
     for (let j = 0; j <= m; j++) {
       out.push({ r: cr.at(j, m), t: ct.at(j, m), seg: s.seg, boundary: s.boundary && j === 0, corner: s.boundary });

@@ -30,5 +30,6 @@
       "kerf": 0.035
     }
   ],
-  "minSpeed": 7.2
+  "minSpeed": 7.2,
+  "minThickness": 0.03937
 }

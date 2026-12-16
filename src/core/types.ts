@@ -76,6 +76,11 @@ export interface MaterialPreset {
    * Only warns. Missing = no limit.
    */
   minSpeed?: number;
+  /**
+   * Thinnest the part may be cut, units: thinner trailing edges are thickened to it (both
+   * surfaces out by half). 0 = off. Missing = 1 mm.
+   */
+  minThickness?: number;
 }
 
 /** Per-segment overrides (both faces), keyed by segment index in cut order. */
@@ -137,6 +142,8 @@ export interface JobSettings {
   wireDiameter: number | null;
   /** Slowest face speed before the cut gets poor, from the material (warning only); null = none. */
   minSpeed: number | null;
+  /** Thinnest the part may be cut (from the material); thinner trailing edges are thickened. 0 = off. */
+  minThickness: number;
   /** Cut speed at the faster face, units/min. */
   cutSpeed: number;
   sampling: SamplingSettings;
