@@ -1,4 +1,5 @@
 import { defaultLayout } from './cut/placement';
+import { defaultMinThickness } from './cut/thicken';
 import { defaultTransforms } from './cut/transform';
 import type { JobSettings, MachinePreset, MaterialPreset } from './types';
 
@@ -29,6 +30,7 @@ export function defaultJob(machine: MachinePreset, material: MaterialPreset): Jo
     wireWatts: material.wireWatts ?? null,
     wireDiameter: material.wireDiameter ?? null,
     minSpeed: material.minSpeed ?? null,
+    minThickness: material.minThickness ?? defaultMinThickness(material.units),
     cutSpeed: material.cutSpeed,
     sampling: { mode: 'adaptive', step: 0.04, tolerance: 0.001, maxStep: 0.1 },
     cornerSplitDeg: 30,

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { generateCut } from '../core/cut/pipeline';
+import { defaultMinThickness } from '../core/cut/thicken';
 import { defaultLayout, placeLayout } from '../core/cut/placement';
 import type { Profile } from '../core/geom/profile';
 import type { Vec2 } from '../core/geom/vec';
@@ -86,6 +87,7 @@ export function App() {
       wireWatts: mat.wireWatts ?? null,
       wireDiameter: mat.wireDiameter ?? null,
       minSpeed: mat.minSpeed ?? null,
+      minThickness: mat.minThickness ?? defaultMinThickness(mat.units),
     }));
   };
 

@@ -147,6 +147,8 @@ Kerf is always the **full width** of the slot the wire melts (like a diameter), 
 
 A material can set a **minimum feed speed**: if any cut moves a foam face slower than that (usually the slower face of a tapered part), Export warns that the cut may hourglass. It never blocks export.
 
+A material also sets a **minimum part thickness** (default 1 mm; 0 turns it off). Where the aft half of the outline is thinner than that, root and tip are each thickened to it: both surfaces ease out by half the difference, so the camber line stays put and the thickness blends in without a corner. A sharp trailing edge becomes a flat end that thick, cut as part of the TE corner. Holes and tabs past the TE are left alone, and the shape as drawn still shows on the canvas. A note on Place in Machine says how much was added and where.
+
 - **Kerf**: fixed root/tip values, or *Auto from speed*. Auto uses the material's kerf-vs-speed table, so the slower tip automatically gets a wider kerf.
 - **Kerf test** (Material → Edit… → *Kerf test*): downloads G-code that cuts one 1″ square plug at 40/60/80/100% of the cut speed. Measure the plugs, type the sizes in, and *Use these as the kerf table*.
 - **Per-segment kerf / speed**: select a segment in the cut-plan list (or click it on the canvas) and fill in the two fields. Blank = the job value.

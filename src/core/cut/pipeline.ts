@@ -15,6 +15,7 @@ import type { JobSettings, MachinePreset } from '../types';
 import { findDwells } from './dwell';
 import { offsetStations, type Station } from './kerf';
 import { kerfAt } from './kerfTable';
+import { thickenStations, type ThickenResult } from './thicken';
 import { applyToProfile, defaultTransforms, sideTransform, syncToRaw, syncToTransformed } from './transform';
 
 /** The job step a problem belongs to (matches the app's pages; 'path' = the finished cut path). */
@@ -384,18 +385,28 @@ export function generateCut(rootIn: Profile | Profile[], tipIn: Profile | Profil
     warnings.push({ stage: 'setup', message: 'Auto kerf needs a kerf table in the material (use the kerf test). Using the fixed root/tip kerf instead.' });
   }
   let clamped = 0;
+  let thick = null as ThickenResult | null;
   const loops: OffsetLoop[] = pairs.map((pr) => {
     const synced = syncStations(pr.arcs.root, pr.arcs.tip, pr.sync, job.sampling);
     warnings.push(...synced.warnings.map((message) => ({ message: pairs.length > 1 ? `Contour pair ${pairs.indexOf(pr) + 1}: ${message}` : message, stage: 'segment' as const })));
-    const local: Station[] = synced.stations;
+    let local: Station[] = synced.stations;
     const segs = topology.contours[pairs.indexOf(pr)].segs;
+    // the outline's trailing edge never thinner than the material allows (holes are left alone)
+    if (pr === outer && pr.closed && job.minThickness > 0) {
+      thick = thickenStations(local, chord, job.minThickness);
+      local = thick.stations;
+    }
     // global segment of a local one (an open contour's end station belongs to its last segment)
     const gSeg = (seg: number) => pr.seg0 + Math.min(seg, Math.max(segs - 1, 0));
     let kerfFor = (side: 'root' | 'tip') => (_i: number, seg: number) => over[gSeg(seg)]?.kerf ?? job.kerf[side];
     if (auto && job.kerfTable?.length) {
       const faceKerf = (side: 'root' | 'tip') =>
         local.map((s, i) => {
-          const next = local[(i + 1) % local.length];
+          // the next station this face moves to (a face holding still while the other moves
+          // doesn't cut there, so its kerf comes from where it goes next)
+          const f = side === 'root' ? 'r' : 't';
+          let next = local[(i + 1) % local.length];
+          for (let k = 2; k <= local.length && dist(next[f], s[f]) <= 1e-12; k++) next = local[(i + k) % local.length];
           const dr = dist(s.r, next.r);
           const dt = dist(s.t, next.t);
           const m = Math.max(dr, dt);
@@ -414,6 +425,18 @@ export function generateCut(rootIn: Profile | Profile[], tipIn: Profile | Profil
     pr.kerfStations = pr.closed ? closeLoop(kerfLocal).map(globalSeg) : kerfLocal.map(globalSeg);
     return splitOffsetLoop(kerfLocal, pr.sync.root.length, segs);
   });
+  if (thick && (thick.root || thick.tip)) {
+    const u = machine.units;
+    const fmt = (x: number) => (u === 'mm' ? x.toFixed(2) : x.toFixed(3));
+    const face = (name: string, f: ThickenResult['root']) =>
+      f ? `${name}: up to ${fmt(f.added)} ${u} added over the last ${fmt(f.reach)} ${u} of chord${f.flatEnd ? ', sharp TE opened to a flat end' : ''}` : null;
+    const parts = [face('root', thick.root), face('tip', thick.tip)].filter(Boolean).join('; ');
+    warnings.push({
+      stage: 'setup',
+      message: `The trailing edge is thinner than the material's minimum of ${fmt(job.minThickness)} ${u}, so it is cut thicker (${parts}). Set Minimum part thickness to 0 in the material to cut it as drawn.`,
+      segs: thick.segs.map((k) => outer.seg0 + k),
+    });
+  }
   if (clamped) {
     warnings.push({ stage: 'setup', message: `${clamped} point${clamped === 1 ? ' moves' : 's move'} faster or slower than the kerf table covers; the nearest table kerf was used.` });
   }

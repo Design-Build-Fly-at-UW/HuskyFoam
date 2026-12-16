@@ -4,5 +4,6 @@
   "units": "in",
   "cutSpeed": 7.874016,
   "kerfRoot": 0.1,
-  "kerfTip": 0.1116
+  "kerfTip": 0.1116,
+  "minThickness": 0.03937
 }

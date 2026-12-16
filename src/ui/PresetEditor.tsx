@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { defaultKerfTest, kerfTableFromMeasurements, kerfTestGcode, type KerfTestSpec } from '../core/cut/kerfTest';
+import { defaultMinThickness } from '../core/cut/thicken';
 import { validateMachine, validateMaterial } from '../core/io/project';
 import type { AxisLetters, KerfPoint, MachinePreset, MaterialPreset } from '../core/types';
 import { NumberField, OptionalNumberField, SelectField } from './Fields';
@@ -320,6 +321,19 @@ export function MaterialEditor(props: {
         onChange={(v) => set({ minSpeed: v })}
       />
       <small className="hint">Slowest a foam face should be cut before the cut gets wide and hourglassed (the slower face on a tapered part). Export warns, but doesn't block.</small>
+      <NumberField
+        label={`Minimum part thickness (${u})`}
+        value={m.minThickness ?? defaultMinThickness(u)}
+        min={0}
+        step={u === 'mm' ? 0.1 : 0.005}
+        onChange={(v) => set({ minThickness: Math.max(0, v) })}
+        hint="Thinnest the part may be cut. Thinner trailing edges are cut this thick."
+      />
+      <small className="hint">
+        Thinnest a trailing edge may be cut. Where the aft half of the part is thinner, both surfaces ease out by half the difference (the
+        camber line stays put) and a sharp TE becomes a flat end this thick. 0 cuts parts as drawn. Default 1 mm.
+      </small>
+
       <h3>Kerf ({u})</h3>
       <small className="hint">
         Kerf is the <b>full width</b> of the slot the wire melts (like a diameter), not one side. The cut path is offset by half of it on each face.
