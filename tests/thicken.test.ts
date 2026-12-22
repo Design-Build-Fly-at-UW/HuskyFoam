@@ -4,11 +4,12 @@ import { smoothMin } from '../src/core/cut/thicken';
 import type { Profile } from '../src/core/geom/profile';
 import type { Vec2 } from '../src/core/geom/vec';
 import { normalizeJob } from '../src/core/io/project';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import type { JobSettings } from '../src/core/types';
 import { testMachine as machine } from './testMachine';
 
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 /** The material's stored minimum (1 mm, as 0.03937 in). */
 const MM = material.minThickness!;
 

@@ -4,14 +4,15 @@ import { generateCut, profilePlanes } from '../src/core/cut/pipeline';
 import { defaultLayout, placeJob, placeLayout } from '../src/core/cut/placement';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
 import { normalizeJob } from '../src/core/io/project';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import type { JobSettings, MachinePreset } from '../src/core/types';
 import { testMachine } from './testMachine';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 // home at the origin, like the shop machine
 const machine: MachinePreset = { ...testMachine, home: { x: 0, y: 0 } };
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 const root = [loadDxfProfile(fx('vtail-root.dxf'), 'in').profile!];
 const tip = [loadDxfProfile(fx('vtail-tip.dxf'), 'in').profile!];
 

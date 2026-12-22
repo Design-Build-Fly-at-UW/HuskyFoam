@@ -15,21 +15,21 @@
   "kerfTable": [
     {
       "speed": 7.2,
-      "kerf": 0.073
+      "kerf": 0.07599999999999996
     },
     {
-      "speed": 10.8,
-      "kerf": 0.042
+      "speed": 10.799999999999999,
+      "kerf": 0.06
     },
     {
       "speed": 14.4,
-      "kerf": 0.039
+      "kerf": 0.0565
     },
     {
       "speed": 18,
-      "kerf": 0.035
+      "kerf": 0.0475
     }
   ],
   "minSpeed": 7.2,
-  "minThickness": 0.03937
+  "wireDiameter": 0.01
 }

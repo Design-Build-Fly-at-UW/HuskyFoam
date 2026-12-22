@@ -8,14 +8,15 @@ import { chainProfile, type Profile } from '../src/core/geom/profile';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
 import { leTePlan, loopPlan } from '../src/core/plan/templates';
 import { remapRemove } from '../src/core/plan/remap';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import { addPin, addSplit, addSplitOn, mismatched, movePin, moveSplit, removeSplit, removeSplitOn, setLoopStart, setPinLinked, setSplitLinked } from '../src/core/sync/edit';
 import { autoSync, locate } from '../src/core/sync/sync';
 import type { JobSettings } from '../src/core/types';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const machine = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 const root = loadDxfProfile(fx('vtail-root.dxf'), 'in').profile!;
 const tip = loadDxfProfile(fx('vtail-tip.dxf'), 'in').profile!;
 const arcs = { root: arcLoop(root), tip: arcLoop(tip) };

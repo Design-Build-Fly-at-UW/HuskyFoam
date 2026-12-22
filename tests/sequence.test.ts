@@ -6,14 +6,15 @@ import type { Vec2 } from '../src/core/geom/vec';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
 import { emptyPlan, type CutPlan } from '../src/core/plan/model';
 import { applyPairTemplate, insertJog, insertSegment, moveGroupTo, moveStepTo, removeGroup, sequenceAll } from '../src/core/plan/tree';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import { addSplit } from '../src/core/sync/edit';
 import type { JobSettings } from '../src/core/types';
 import { testMachine } from './testMachine';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const machine = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 
 /** Thickness centre and half-thickness of a closed airfoil outline at x. */
 function slice(p: Profile, x: number) {

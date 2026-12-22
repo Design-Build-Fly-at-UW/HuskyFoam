@@ -5,7 +5,8 @@ import { generateCut } from '../src/core/cut/pipeline';
 import { comparePaths } from '../src/core/gcode/compare';
 import { parseGcode } from '../src/core/gcode/parser';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 
@@ -19,7 +20,7 @@ const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.m
  */
 function vtail(mode: 'uniform' | 'adaptive' = 'uniform') {
   const machine = testMachine;
-  const material = materials.find((m) => m.id === 'default-foam')!;
+  const material = testMaterial;
   const job = defaultJob(machine, material);
   job.span = 12.07;
   job.rootFaceFromLeft = (machine.carriageSpacing - job.span) / 2;

@@ -8,12 +8,13 @@ import { bridgeGap, insertOutAndBack, insertPointOnLine, moveStep, removeStep, s
 import { HOME, splitId, type CutPlan } from '../src/core/plan/model';
 import { leTePlan, loopPlan } from '../src/core/plan/templates';
 import { remapRotate } from '../src/core/plan/remap';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import type { JobSettings } from '../src/core/types';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const machine = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 const root = loadDxfProfile(fx('vtail-root.dxf'), 'in').profile!;
 const tip = loadDxfProfile(fx('vtail-tip.dxf'), 'in').profile!;
 

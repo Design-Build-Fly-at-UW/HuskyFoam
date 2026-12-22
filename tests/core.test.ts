@@ -7,12 +7,13 @@ import { chainProfile, signedArea, type Profile } from '../src/core/geom/profile
 import { distToSegment, len, type Vec2 } from '../src/core/geom/vec';
 import { parseGcode } from '../src/core/gcode/parser';
 import { parseDxf } from '../src/core/io/dxf';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import { resamplePair } from '../src/core/sync/resample';
 import type { MachinePreset } from '../src/core/types';
 
 const machine: MachinePreset = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 
 function dxf(entities: string): string {
   return `0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${entities}0\nENDSEC\n0\nEOF\n`;

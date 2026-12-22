@@ -10,11 +10,12 @@ import { loadDxfProfile } from '../src/core/io/loadProfile';
 import { makeProject, normalizeJob, parseProject, ProjectError, validateMachine, validateMaterial } from '../src/core/io/project';
 import { remapSegmentMap } from '../src/core/plan/remap';
 import { defaultJob, machines, materials } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import type { JobSettings } from '../src/core/types';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const machine = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 const rootText = fx('vtail-root.dxf');
 const tipText = fx('vtail-tip.dxf');
 const root = loadDxfProfile(rootText, 'in').profile!;

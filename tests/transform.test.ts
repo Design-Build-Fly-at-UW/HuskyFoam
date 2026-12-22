@@ -9,14 +9,15 @@ import { autoChord } from '../src/core/geom/chord';
 import { signedArea } from '../src/core/geom/profile';
 import type { Vec2 } from '../src/core/geom/vec';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
-import { defaultJob, materials } from '../src/core/presets';
+import { defaultJob } from '../src/core/presets';
+import { testMaterial } from './testMaterial';
 import { addSplit } from '../src/core/sync/edit';
 import { autoSync } from '../src/core/sync/sync';
 import type { JobSettings } from '../src/core/types';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const machine = testMachine;
-const material = materials.find((m) => m.id === 'default-foam')!;
+const material = testMaterial;
 const root = loadDxfProfile(fx('vtail-root.dxf'), 'in').profile!;
 const tip = loadDxfProfile(fx('vtail-tip.dxf'), 'in').profile!;
 const OFFSET = { x: 4.7221, y: 0.7001 };
