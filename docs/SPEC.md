@@ -479,4 +479,4 @@ Libraries:
 ## 10. Open items
 1. **Machine facts**: carriage spacing (43.25 in) and travel (29 x 12.5 in) are in. Home is (0, 0). Still needed: max speed, **jog speed**, and whether Mach3 needs anything beyond `M3`/`M5` (e.g. a wire-heat `S` value or a spindle delay).
 2. **What "4inback" means** in the example filename (block offset? lead-in?), and why the DevFoam file runs "a little weird" on the machine. That may point to something our output should do differently.
-3. **Hosting**: resolved. The repo is public and deploys to https://lincolntrahan.github.io/huskyfoam/ on every push to `main`. Moving it to the team org later is still an option.
+3. **Hosting**: resolved. The repo lives in the team org and deploys to https://design-build-fly-at-uw.github.io/HuskyFoam/ on every push to `main`.
