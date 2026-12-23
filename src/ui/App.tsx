@@ -85,6 +85,7 @@ export function App() {
       kerf: { mode: mat.kerfMode ?? 'fixed', root: mat.kerfRoot, tip: mat.kerfTip },
       kerfTable: mat.kerfTable ?? [],
       dwell: mat.cornerDwell ?? j.dwell,
+      materialName: mat.name,
       wireWatts: mat.wireWatts ?? null,
       wireDiameter: mat.wireDiameter ?? null,
       minSpeed: mat.minSpeed ?? null,
