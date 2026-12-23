@@ -261,3 +261,16 @@ describe('stock', () => {
     expect(defaultJob({ ...machine, units: 'mm' }, { ...material, units: 'mm' }).layout!.block.h).toBe(50);
   });
 });
+
+describe('block width', () => {
+  it('is fitted to the profiles when left at 0', () => {
+    const res = place(job({ block: { w: 0, h: 2, len: 0 } }));
+    const xs = [...cut(job({ block: { w: 0, h: 2, len: 0 } })).profilePts.root, ...cut(job({ block: { w: 0, h: 2, len: 0 } })).profilePts.tip].map((p) => p.x);
+    expect(res.block.w).toBeCloseTo(Math.max(...xs) - Math.min(...xs) + 0.4, 6);
+    expect(res.block.h).toBe(2);
+  });
+
+  it('leaves no block when the thickness is 0', () => {
+    expect(place(job({ block: { w: 0, h: 0, len: 0 } })).block.w).toBe(0);
+  });
+});

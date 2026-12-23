@@ -311,12 +311,13 @@ export function App() {
     setRootFile({ name: 'Vtail bottom.DXF (example)', text: exampleRoot });
     setTipFile({ name: 'Vtail top.DXF (example)', text: exampleTip });
     setSelectedStep(null);
-    // Span and kerf back-solved from the DevFoam export of this part; the block just holds both profiles.
+    // Span and kerf back-solved from the DevFoam export of this part; the block is as wide as the
+    // profiles need and as thick as the material's stock.
     const fit = fitBlock([...rootLoaded.pts, ...tipLoaded.pts], 0.1);
     patch({
       span: 12.07,
       profile: { distance: 12.07, inset: null },
-      layout: { ...defaultLayout(machine, 12.07), block: { w: fit.w, h: fit.h, len: 12.07 } },
+      layout: withStockThickness({ ...defaultLayout(machine, 12.07), block: { w: fit.w, h: 0, len: 12.07 } }, material),
       rootSide: 'left',
       kerf: { mode: 'fixed', root: 0.0998, tip: 0.1116 },
       sync: null,
