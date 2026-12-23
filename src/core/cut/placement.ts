@@ -206,8 +206,12 @@ export function placeLayout(job: JobSettings, root: Profile[], tip: Profile[], m
   return done({ ...base, offset, block }, raisedTo, liftedTo);
 }
 
-/** The block size that just holds the profiles, plus `margin` all round (and the profile distance along the wire). */
+/**
+ * The block size that just holds the profiles: `margin` around them in the chord direction, and
+ * exactly the profile distance along the wire (the stock is trimmed to it). A block thickness that
+ * is already set is the stock's, so it is kept; with none it is fitted like the width.
+ */
 export function fitBlockSize(placed: JobSettings, outlines: Vec2[], margin: number): Layout['block'] {
   const b = bounds(outlines);
-  return { w: b.x1 - b.x0 + 2 * margin, h: b.y1 - b.y0 + 2 * margin, len: (placed.profile.distance ?? placed.span) + 2 * margin };
+  return { w: b.x1 - b.x0 + 2 * margin, h: placed.layout?.block.h || b.y1 - b.y0 + 2 * margin, len: placed.profile.distance ?? placed.span };
 }

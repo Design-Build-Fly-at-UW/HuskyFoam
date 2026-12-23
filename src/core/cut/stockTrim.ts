@@ -10,7 +10,7 @@ import type { MachinePreset } from '../types';
 export interface StockTrimSpec {
   /** Finished length, kept face to kept face (the eventual left/right size). */
   length: number;
-  /** Board thickness (its height on the table). */
+  /** Block thickness (its height on the table). */
   thickness: number;
   /** X = 0 to the raw board's front face. */
   setback: number;
@@ -61,7 +61,7 @@ export function stockTrim(spec: StockTrimSpec, machine: MachinePreset, wire: Wri
   const errors: string[] = [];
   const pos = (v: number, what: string) => !(v > 0) && errors.push(`${what} must be more than 0.`);
   pos(spec.length, 'Finished length');
-  pos(spec.thickness, 'Board thickness');
+  pos(spec.thickness, 'Block thickness');
   pos(spec.speed, 'Cut speed');
   if (!(spec.setback >= 0)) errors.push('Distance to the board must be 0 or more.');
   if (!(spec.trimFront >= 0)) errors.push('Front trim must be 0 or more.');

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { defaultKerfTest, kerfTableFromMeasurements, kerfTestGcode, type KerfTestSpec } from '../core/cut/kerfTest';
 import { defaultMinThickness } from '../core/cut/thicken';
+import { defaultStockThickness } from '../core/presets';
 import { validateMachine, validateMaterial } from '../core/io/project';
 import type { AxisLetters, KerfPoint, MachinePreset, MaterialPreset } from '../core/types';
 import { NumberField, OptionalNumberField, SelectField } from './Fields';
@@ -321,6 +322,13 @@ export function MaterialEditor(props: {
         onChange={(v) => set({ minSpeed: v })}
       />
       <small className="hint">Slowest a foam face should be cut before the cut gets wide and hourglassed (the slower face on a tapered part). Export warns, but doesn't block.</small>
+      <NumberField
+        label={`Block thickness (${u})`}
+        value={m.stockThickness ?? defaultStockThickness(u)}
+        min={0}
+        onChange={(v) => set({ stockThickness: v })}
+        hint="Thickness of the stock this foam comes in. Fills in Block thickness when you pick the material."
+      />
       <NumberField
         label={`Minimum part thickness (${u})`}
         value={m.minThickness ?? defaultMinThickness(u)}

@@ -12,8 +12,8 @@ The app walks you through eight pages:
 
 1. **Import Geometry**: open the **root** and **tip** DXFs, or click **Load V-tail example**.
 2. **Arrange Profiles**: set the distance between the profiles and how they sit relative to each other (twist, scale, move, flip).
-3. **Place in Machine**: pick the machine and material, say where the profiles are along the wire, how high above the floor, and the foam block.
-4. **Trim Stock** (optional, never blocks the later pages): trims a raw board to the distance between the profiles. Lay the board turned 90° (its future left and right faces at the front and back), confirm the length and thickness (they follow the job until you change them), and set how far back from X = 0 it sits, how much to trim off the front and how far the wire steps back before cutting up. The wire cuts down the front, pulls out, jogs over the board, cuts down the back, steps back into the waste and cuts up, so the kept face is cut once; each cut runs half a kerf into the waste. The canvas shows an animation of the steps (lay the board down, trim both sides, turn it back), labelled with how far back to set the board and the finished width; download the G-code from the page.
+3. **Trim Stock** (optional, never blocks the later pages): trims a raw board to the distance between the profiles. Lay the board turned 90° (its future left and right faces at the front and back), confirm the length and block thickness (the length follows the profile distance; the thickness starts from the material and is the same setting as on Place in Machine), and set how far back from X = 0 it sits, how much to trim off the front and how far the wire steps back before cutting up. The wire cuts down the front, pulls out, jogs over the board, cuts down the back, steps back into the waste and cuts up, so the kept face is cut once; each cut runs half a kerf into the waste. The canvas shows an animation of the steps (lay the board down, trim both sides, turn it back), labelled with how far back to set the board and the finished width; download the G-code from the page.
+4. **Place in Machine**: pick the machine and material, say where the profiles are along the wire, how high above the floor, and the foam block.
 5. **Segment Profiles**: check that the numbered sync points line up (1 ↔ 1, 2 ↔ 2, …).
 6. **Sequence Cuts**: the order of the cut, run-outs and jogs.
 7. **Preview Cut Path**: in 3D each cut move's surface is green, or yellow when a warning applies to it. In 2D the moves and segments each warning is about are outlined in yellow; pick a warning in the *Problems* list to frame just that one.
@@ -59,7 +59,8 @@ You only arrange the profiles relative to each other (on *Arrange Profiles*). Wh
   - along the chord: profiles centred, or against the −X or +X side;
   - vertically: profiles in the middle, or near the bottom or top face.
   - *Margin to block face* (default 0.1 in) is the foam left between the profiles and the face they're set near: top, bottom, −X or +X. Along the wire the profiles sit flush with the face.
-- *Fit block to profiles* sizes the block to just hold both profiles.
+- *Fit block to profiles* sets the block's width to just hold both profiles (plus a margin) and its length to exactly the profile distance, since the stock is trimmed to it. The block thickness is kept.
+- **Block thickness** starts from the material (2 in by default; change it in the material editor).
 - **Shims**: Place in Machine and Export say how far above the floor the block's bottom face has to sit, so you can shim it up. If centring the profiles (or putting them against the top face) would sink the block below the floor, the profiles are raised instead, so the block rests on the floor with them still centred; a note gives their new height.
 
 ### 3D view

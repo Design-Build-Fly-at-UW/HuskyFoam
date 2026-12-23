@@ -31,5 +31,6 @@
     }
   ],
   "minSpeed": 7.2,
-  "wireDiameter": 0.01
+  "wireDiameter": 0.01,
+  "stockThickness": 2
 }

@@ -81,6 +81,8 @@ export interface MaterialPreset {
    * surfaces out by half). 0 = off. Missing = 1 mm.
    */
   minThickness?: number;
+  /** Thickness of the stock this foam comes in, units; fills the job's block thickness. Missing = 2 in (50 mm). */
+  stockThickness?: number;
 }
 
 /** Per-segment overrides (both faces), keyed by segment index in cut order. */

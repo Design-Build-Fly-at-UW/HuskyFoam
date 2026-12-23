@@ -640,7 +640,7 @@ function setupNotes(job: JobSettings, machine: MachinePreset): string[] {
   if (!(w > 0 && h > 0)) return [...foam, 'Foam block not set: no placement notes'];
   return [
     ...foam,
-    `Foam block: ${len(w)} wide front to back, ${len(h)} high, ${len(job.span)} long along the wire`,
+    `Foam block: ${len(w)} wide front to back, ${len(h)} thick, ${len(job.span)} long along the wire`,
     `Left carriage to left face of block: ${len(job.rootFaceFromLeft)}`,
     `Right carriage to right face of block: ${len(machine.carriageSpacing - job.rootFaceFromLeft - job.span)}`,
     `Front of block: ${len(x)} back from X = 0`,
