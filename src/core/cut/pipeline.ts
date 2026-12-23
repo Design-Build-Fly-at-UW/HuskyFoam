@@ -626,7 +626,24 @@ export function generateCut(rootIn: Profile | Profile[], tipIn: Profile | Profil
     gaps: walk.gaps,
     start,
     moves,
-    gcode: ok ? writeGcode(start, moves, machine, job.cutSpeed, { wireWatts: job.wireWatts, wireDiameter: job.wireDiameter }) : '',
+    gcode: ok ? writeGcode(start, moves, machine, job.cutSpeed, { wireWatts: job.wireWatts, wireDiameter: job.wireDiameter, notes: setupNotes(job, machine) }) : '',
     stats: { cutMinutes, maxCarriageSpeed, segments: n, moves: moves.length, dwells },
   };
+}
+
+/** What to load and where to set it, so a saved G-code file can be run again on its own. */
+function setupNotes(job: JobSettings, machine: MachinePreset): string[] {
+  const u = machine.units;
+  const len = (v: number) => `${Number(v.toFixed(u === 'mm' ? 2 : 3))} ${u}`;
+  const foam = job.materialName ? [`Foam: ${job.materialName}`] : [];
+  const { x, y, w, h } = job.block;
+  if (!(w > 0 && h > 0)) return [...foam, 'Foam block not set: no placement notes'];
+  return [
+    ...foam,
+    `Foam block: ${len(w)} wide front to back, ${len(h)} high, ${len(job.span)} long along the wire`,
+    `Left carriage to left face of block: ${len(job.rootFaceFromLeft)}`,
+    `Right carriage to right face of block: ${len(machine.carriageSpacing - job.rootFaceFromLeft - job.span)}`,
+    `Front of block: ${len(x)} back from X = 0`,
+    ...(y > 0.001 ? [`Bottom of block: ${len(y)} above Y = 0`] : []),
+  ];
 }

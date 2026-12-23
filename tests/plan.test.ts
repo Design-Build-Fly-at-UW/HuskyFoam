@@ -50,7 +50,7 @@ describe('Loop template', () => {
       const job = vtailJob(mode);
       const fromNull = generateCut(root, tip, job, machine);
       const explicit = generateCut(root, tip, { ...job, plan: loopPlan(8) }, machine);
-      expect(fromNull.gcode).toBe(fx(`vtail-m1-${mode}.nc`));
+      expect(fromNull.gcode.replace(/^\(.*\n/gm, '')).toBe(fx(`vtail-m1-${mode}.nc`));
       expect(explicit.gcode).toBe(fromNull.gcode);
     });
   }

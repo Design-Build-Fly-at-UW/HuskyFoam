@@ -227,3 +227,20 @@ describe('setback from X = 0', () => {
     expect(Math.abs(p.block.x - Math.round(p.block.x))).toBeLessThan(1e-9);
   });
 });
+
+describe('G-code setup notes', () => {
+  it('says which foam to use and where to set the block', () => {
+    const res = cut(job({ block: { w: 8, h: 1.5, len: 13 }, profileFromLeft: 10 }));
+    const notes = res.gcode.split('\n').filter((l) => l.startsWith('('));
+    const text = notes.join('\n');
+    const num = (label: string) => Number(text.match(new RegExp(`${label}: ([\\d.]+) in`))![1]);
+    expect(text).toContain(`(Foam: ${material.name.replace(/[()]/g, '')})`);
+    expect(text).toContain('(Foam block: 8 in wide front to back, 1.5 in high, 13 in long along the wire)');
+    expect(num('Left carriage to left face of block') + 13 + num('Right carriage to right face of block')).toBeCloseTo(machine.carriageSpacing, 3);
+    expect(num('Front of block')).toBeGreaterThanOrEqual(1);
+  });
+
+  it('says so when there is no block to place', () => {
+    expect(cut(job()).gcode).toContain('(Foam block not set: no placement notes)');
+  });
+});

@@ -179,7 +179,7 @@ describe('projects', () => {
     const job = normalizeJob(legacy, machine, material);
     expect(job.kerf.mode).toBe('fixed');
     expect('segmentKerf' in job).toBe(false);
-    expect(generateCut(root, tip, job, machine).gcode).toBe(fx('vtail-m1-uniform.nc'));
+    expect(generateCut(root, tip, job, machine).gcode.replace(/^\(.*\n/gm, '')).toBe(fx('vtail-m1-uniform.nc'));
   });
 
   it('rejects files that are not projects', () => {

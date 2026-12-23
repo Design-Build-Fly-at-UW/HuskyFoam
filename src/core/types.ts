@@ -136,6 +136,8 @@ export interface JobSettings {
   segmentOverrides: Record<number, SegmentOverride>;
   /** Pause at sharp corners so the wire catches up. */
   dwell: DwellSettings;
+  /** Name of the foam this job is set up for; written into the G-code notes. */
+  materialName: string | null;
   /** Hot-wire power for this job, watts (from the material); null = not specified. */
   wireWatts: number | null;
   /** Wire diameter to string the machine with, from the material; null = not specified. */

@@ -59,7 +59,7 @@ describe('V-tail sanity check vs DevFoam', () => {
   });
 
   it('writes the same header, home and footer as DevFoam', () => {
-    const lines = vtail().res.gcode.trim().split('\n');
+    const lines = vtail().res.gcode.replace(/^\(.*\n/gm, '').trim().split('\n');
     const ref = fx('vtail-devfoam.nc').trim().split(/\r?\n/);
     expect(lines.slice(0, 7)).toEqual(ref.slice(0, 7));
     expect(lines[lines.length - 1]).toBe('M5');

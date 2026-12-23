@@ -26,6 +26,8 @@ export interface WriteOptions {
   wireWatts?: number | null;
   /** Wire diameter from the material; adds a comment. */
   wireDiameter?: number | null;
+  /** Extra header comments, one per line (foam type, where to set the block). */
+  notes?: string[];
 }
 
 function axisWords(p: CarriagePos, m: MachinePreset): string {
@@ -51,6 +53,8 @@ export function writeGcode(start: CarriagePos, moves: Move[], m: MachinePreset, 
     .replaceAll('{wireWatts}', watts != null ? short(watts, 1) : '');
   if (watts != null) lines.push(`(Set wire power to ${short(watts, 1)} W: volts across the wire bearings x supply amps)`);
   if (opts.wireDiameter != null) lines.push(`(Wire diameter ${short(opts.wireDiameter, 4)} ${m.units})`);
+  // G-code comments can't nest, so brackets inside a note are dropped
+  for (const note of opts.notes ?? []) lines.push(`(${note.replace(/[()]/g, '')})`);
   lines.push(...header.split(/\r?\n/).filter((l) => l.trim()));
   lines.push(`G0${axisWords(start, m)}`);
   lines.push(m.feedMode);

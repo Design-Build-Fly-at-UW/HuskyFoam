@@ -27,6 +27,7 @@ export function defaultJob(machine: MachinePreset, material: MaterialPreset): Jo
     kerfTable: material.kerfTable ?? [],
     segmentOverrides: {},
     dwell: material.cornerDwell ?? { enabled: false, angleDeg: 30, seconds: 0.5 },
+    materialName: material.name,
     wireWatts: material.wireWatts ?? null,
     wireDiameter: material.wireDiameter ?? null,
     minSpeed: material.minSpeed ?? null,
