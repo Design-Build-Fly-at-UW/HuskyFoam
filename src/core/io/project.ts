@@ -1,7 +1,7 @@
 import { profilePlanes } from '../cut/pipeline';
 import { defaultLayout } from '../cut/placement';
 import { defaultTransforms } from '../cut/transform';
-import { defaultJob } from '../presets';
+import { defaultJob, withStockThickness } from '../presets';
 import type { JobSettings, MachinePreset, MaterialPreset } from '../types';
 
 /** A DXF as loaded, kept verbatim so a project reopens exactly. */
@@ -76,6 +76,8 @@ export function normalizeJob(job: Partial<JobSettings> & Record<string, unknown>
     };
     out.profile = { distance: planes.distance, inset: null };
   }
+  // a job that never had a block gets the material's thickness (with a width set, 0 means "no block")
+  if (out.layout && !out.layout.block.w && !out.layout.block.h) out.layout = withStockThickness(out.layout, material);
   return out;
 }
 
@@ -119,6 +121,7 @@ export function validateMaterial(m: MaterialPreset): string[] {
   if (m.wireWatts !== undefined && !(m.wireWatts >= 0)) e.push('Wire power cannot be negative.');
   if (m.wireDiameter !== undefined && !(m.wireDiameter > 0)) e.push('Wire diameter must be more than 0.');
   if (m.minSpeed !== undefined && !(m.minSpeed >= 0)) e.push('Minimum feed speed cannot be negative.');
+  if (m.stockThickness !== undefined && !(m.stockThickness > 0)) e.push('Block thickness must be more than 0.');
   if (m.minThickness !== undefined && !(m.minThickness >= 0)) e.push('Minimum part thickness cannot be negative.');
   if (m.kerfTable?.some((p) => !(p.speed > 0) || !(p.kerf >= 0))) e.push('Kerf table rows need a positive speed and a kerf of 0 or more.');
   return e;

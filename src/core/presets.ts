@@ -1,4 +1,4 @@
-import { defaultLayout } from './cut/placement';
+import { defaultLayout, type Layout } from './cut/placement';
 import { defaultMinThickness } from './cut/thicken';
 import { defaultTransforms } from './cut/transform';
 import type { JobSettings, MachinePreset, MaterialPreset } from './types';
@@ -10,6 +10,15 @@ const materialFiles = import.meta.glob<MaterialPreset>('../../presets/materials/
 export const machines: MachinePreset[] = Object.values(machineFiles).sort((a, b) => a.name.localeCompare(b.name));
 export const materials: MaterialPreset[] = Object.values(materialFiles).sort((a, b) => a.name.localeCompare(b.name));
 
+/** Block thickness for a material that doesn't set one: 2 in (50 mm). */
+export const defaultStockThickness = (units: 'in' | 'mm') => (units === 'mm' ? 50 : 2);
+
+/** A layout with the block as thick as the material's stock. */
+export const withStockThickness = (layout: Layout, material: MaterialPreset): Layout => ({
+  ...layout,
+  block: { ...layout.block, h: material.stockThickness ?? defaultStockThickness(material.units) },
+});
+
 /** A job with the block centered between the carriages, one third of the wire long. */
 export function defaultJob(machine: MachinePreset, material: MaterialPreset): JobSettings {
   const span = machine.carriageSpacing / 3;
@@ -17,7 +26,7 @@ export function defaultJob(machine: MachinePreset, material: MaterialPreset): Jo
     rootFaceFromLeft: (machine.carriageSpacing - span) / 2,
     span,
     rootSide: 'left',
-    layout: defaultLayout(machine, span),
+    layout: withStockThickness(defaultLayout(machine, span), material),
     offset: { x: 0, y: 0 },
     selection: { root: null, tip: null },
     rotation: { root: 0, tip: 0 },

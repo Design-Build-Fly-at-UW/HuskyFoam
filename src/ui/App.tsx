@@ -12,7 +12,7 @@ import { type Rect } from '../core/plan/templates';
 import { clonePlan, emptyPlan, HOME, stepEndRef, type PlanPoint } from '../core/plan/model';
 import { applyPairTemplate, insertCutPath, insertJog, insertSegment, type PairTemplate } from '../core/plan/tree';
 import type { Pick } from './PlanPanel';
-import { defaultJob } from '../core/presets';
+import { defaultJob, withStockThickness } from '../core/presets';
 import type { SyncEdit } from '../core/sync/edit';
 import type { JobSettings, MaterialPreset } from '../core/types';
 import exampleRoot from '../../tests/fixtures/vtail-root.dxf?raw';
@@ -90,6 +90,7 @@ export function App() {
       wireDiameter: mat.wireDiameter ?? null,
       minSpeed: mat.minSpeed ?? null,
       minThickness: mat.minThickness ?? defaultMinThickness(mat.units),
+      layout: j.layout && withStockThickness(j.layout, mat),
     }));
   };
 
@@ -447,7 +448,11 @@ export function App() {
                 res={trimRes}
                 units={machine.units}
                 edited={Object.keys(trimEdits).length > 0}
-                onChange={(p) => setTrimEdits((e) => stockEdit(job, e, p))}
+                onChange={({ thickness, ...p }) => {
+                  // block thickness is one setting, shared with Place in Machine
+                  if (thickness !== undefined && job.layout) patch({ layout: { ...job.layout, block: { ...job.layout.block, h: thickness } } });
+                  setTrimEdits((e) => stockEdit(job, e, p));
+                }}
                 onReset={() => setTrimEdits({})}
               />
             )}

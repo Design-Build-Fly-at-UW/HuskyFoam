@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { generateCut, profilePlanes } from '../src/core/cut/pipeline';
-import { defaultLayout, placeJob, placeLayout } from '../src/core/cut/placement';
+import { defaultLayout, fitBlockSize, placeJob, placeLayout } from '../src/core/cut/placement';
 import { loadDxfProfile } from '../src/core/io/loadProfile';
 import { normalizeJob } from '../src/core/io/project';
 import { defaultJob } from '../src/core/presets';
@@ -235,12 +235,29 @@ describe('G-code setup notes', () => {
     const text = notes.join('\n');
     const num = (label: string) => Number(text.match(new RegExp(`${label}: ([\\d.]+) in`))![1]);
     expect(text).toContain(`(Foam: ${material.name.replace(/[()]/g, '')})`);
-    expect(text).toContain('(Foam block: 8 in wide front to back, 1.5 in high, 13 in long along the wire)');
+    expect(text).toContain('(Foam block: 8 in wide front to back, 1.5 in thick, 13 in long along the wire)');
     expect(num('Left carriage to left face of block') + 13 + num('Right carriage to right face of block')).toBeCloseTo(machine.carriageSpacing, 3);
     expect(num('Front of block')).toBeGreaterThanOrEqual(1);
   });
 
   it('says so when there is no block to place', () => {
     expect(cut(job()).gcode).toContain('(Foam block not set: no placement notes)');
+  });
+});
+
+describe('stock', () => {
+  it('fits the block with no margin along the wire and keeps the stock thickness', () => {
+    const j = place(job({ block: { w: 0, h: 2, len: 0 } }));
+    const pts = cut(job()).pairs.flatMap((p) => [...p.pts.root, ...p.pts.tip]);
+    const fit = fitBlockSize(j, pts, 0.2);
+    expect(fit.len).toBe(12.07);
+    expect(fit.h).toBe(2);
+    expect(cut(job({ block: fit })).warnings.filter((w) => /along the wire/.test(w.message))).toEqual([]);
+  });
+
+  it("takes the block thickness from the material", () => {
+    expect(defaultJob(machine, material).layout!.block.h).toBe(2);
+    expect(defaultJob(machine, { ...material, stockThickness: 1 }).layout!.block.h).toBe(1);
+    expect(defaultJob({ ...machine, units: 'mm' }, { ...material, units: 'mm' }).layout!.block.h).toBe(50);
   });
 });

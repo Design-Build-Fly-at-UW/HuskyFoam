@@ -19,8 +19,8 @@ const L = (profiles: boolean, kerf: boolean, plan: boolean, carriages: boolean):
 export const STEPS: StepDef[] = [
   { id: 'import', label: 'Import Geometry', stage: 'import', layers: L(true, false, false, false) },
   { id: 'transform', label: 'Arrange Profiles', stage: 'transform', layers: L(true, false, false, false) },
-  { id: 'setup', label: 'Place in Machine', stage: 'setup', layers: L(true, true, false, true) },
   { id: 'trim', label: 'Trim Stock', stage: null, optional: true, layers: L(false, false, false, false) },
+  { id: 'setup', label: 'Place in Machine', stage: 'setup', layers: L(true, true, false, true) },
   { id: 'segment', label: 'Segment Profiles', stage: 'segment', layers: L(true, false, false, false) },
   { id: 'sequence', label: 'Sequence Cuts', stage: 'sequence', layers: L(true, true, true, false) },
   { id: 'preview', label: 'Preview Cut Path', stage: 'path', layers: L(true, true, true, true) },

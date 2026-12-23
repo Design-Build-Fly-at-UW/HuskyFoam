@@ -65,7 +65,7 @@ export function StockTrimPanel(props: {
       <section>
         <h2>Confirm the stock</h2>
         <NumberField label={`Finished length (${u})`} value={r3(spec.length)} min={0} onChange={(v) => set({ length: v })} hint="Kept face to kept face: the distance between the profiles" />
-        <NumberField label={`Board thickness (${u})`} value={r3(spec.thickness)} min={0} onChange={(v) => set({ thickness: v })} hint="Its height lying on the floor" />
+        <NumberField label={`Block thickness (${u})`} value={r3(spec.thickness)} min={0} onChange={(v) => set({ thickness: v })} hint="Its height lying on the floor. Starts from the material; same setting as on Place in Machine" />
       </section>
       <section>
         <h2>Place it</h2>

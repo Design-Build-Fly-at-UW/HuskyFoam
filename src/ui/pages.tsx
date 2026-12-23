@@ -222,7 +222,7 @@ function ShimCallout({ placed, units }: { placed: JobSettings; units: string }) 
   );
 }
 
-// ---------------------------------------------------------------- 3. Place in machine
+// ---------------------------------------------------------------- 4. Place in machine
 const ALONG_WIRE = [
   { value: 'center', label: 'Profiles centred' },
   { value: 'left', label: 'Left profile on the left face' },
@@ -326,7 +326,7 @@ export function SetupPage(c: PageCtx) {
       <section>
         <h2>Foam block ({u})</h2>
         <NumberField label="Width (X, along the chord)" value={L.block.w} min={0} onChange={(v) => setL({ block: { ...L.block, w: v } })} />
-        <NumberField label="Height (Y)" value={L.block.h} min={0} onChange={(v) => setL({ block: { ...L.block, h: v } })} />
+        <NumberField label="Block thickness" value={L.block.h} min={0} onChange={(v) => setL({ block: { ...L.block, h: v } })} />
         <NumberField
           label="Length (along the wire)"
           value={L.block.len}
