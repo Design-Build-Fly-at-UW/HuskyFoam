@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import type { StockTrimSpec } from '../core/cut/stockTrim';
 
 /**
- * Fixed illustration of the stock trim, seen isometrically from front-left-above: the board is
- * laid down turned 90°, trimmed front and back, then turned into its cutting position. It does
- * not follow the job's numbers; the waste and back step are oversized so they read.
+ * The stock trim, seen isometrically from front-left-above: the board is laid down turned 90°,
+ * trimmed front and back, then turned into its cutting position. The drawing is a fixed shape, not
+ * to scale (the waste and back step are oversized so they read); the dimensions on it are the job's.
  * x = front to back, y = up, z = along the wire.
  */
 type V = [number, number, number];
@@ -63,18 +64,51 @@ function wireAt(t: number) {
 const FOAM = { top: '#4a2c08', front: '#6b3f0a', side: '#371f05' };
 const KEPT = { top: '#1c4ca8', front: '#2f7bff', side: '#163a80' };
 
-function Line({ a, b, color, width, opacity }: { a: V; b: V; color: string; width: number; opacity?: number }) {
+function Line({ a, b, color, width, opacity, dash }: { a: V; b: V; color: string; width: number; opacity?: number; dash?: string }) {
   const [x1, y1] = P(a);
   const [x2, y2] = P(b);
-  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} opacity={opacity} strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
+  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} opacity={opacity} strokeDasharray={dash} strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
 }
 
-function Label({ at, color, size, children }: { at: V; color: string; size: number; children: string }) {
+function Label({ at, color, size, anchor = 'middle', children }: { at: V; color: string; size: number; anchor?: 'start' | 'middle'; children: string }) {
   const [x, y] = P(at);
   return (
-    <text x={x} y={y} fill={color} fontSize={size} fontWeight={600} textAnchor="middle" paintOrder="stroke" stroke="var(--canvas)" strokeWidth={0.09}>
+    <text x={x} y={y} fill={color} fontSize={size} fontWeight={600} textAnchor={anchor} paintOrder="stroke" stroke="var(--canvas)" strokeWidth={0.09}>
       {children}
     </text>
+  );
+}
+
+/**
+ * Dimension from a to b, drawn offset by `off` (a floor vector), with extension lines, end ticks
+ * and a label beyond the line. `beside` starts the label to the right of the line instead of
+ * centring it there, for a line too short to hold it.
+ */
+function Dimension({ a, b, off, color, opacity, beside, children }: { a: V; b: V; off: V; color: string; opacity: number; beside?: boolean; children: string }) {
+  if (opacity <= 0) return null;
+  const add = (p: V, k: number): V => [p[0] + off[0] * k, p[1] + off[1] * k, p[2] + off[2] * k];
+  const from = add(a, 1);
+  const to = add(b, 1);
+  const reach = Math.hypot(...off);
+  const past = 1 + 0.16 / reach;
+  const [ax, ay] = P(from);
+  const [bx, by] = P(to);
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const nx = (-(by - ay) / len) * 0.13;
+  const ny = ((bx - ax) / len) * 0.13;
+  const mid: V = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2];
+  return (
+    <g opacity={opacity}>
+      <Line a={a} b={add(a, past)} color={color} width={1} opacity={0.55} />
+      <Line a={b} b={add(b, past)} color={color} width={1} opacity={0.55} />
+      <Line a={from} b={to} color={color} width={1.5} />
+      {[[ax, ay], [bx, by]].map(([x, y], i) => (
+        <line key={i} x1={x - nx} y1={y - ny} x2={x + nx} y2={y + ny} stroke={color} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      ))}
+      <Label at={add(mid, (beside ? 0.7 : 0.8) / reach)} color={color} size={0.36} anchor={beside ? 'start' : 'middle'}>
+        {children}
+      </Label>
+    </g>
   );
 }
 
@@ -112,7 +146,7 @@ function Box(props: { x0: number; x1: number; y?: number; dx?: number; a?: numbe
   );
 }
 
-function Scene({ t }: { t: number }) {
+function Scene({ t, setback, width }: { t: number; setback: string; width: string }) {
   const drop = (1 - span(t, 0.2, 1.3)) * 2.6;
   const gone1 = span(t, 5.8, 6.7);
   const gone2 = span(t, 10.1, 11);
@@ -127,16 +161,27 @@ function Scene({ t }: { t: number }) {
   /** The slot the wire has left in the visible side of the board. */
   const kerf = (x: number, from: number, to: number) => <Line a={[x, from, HW]} b={[x, to, HW]} color="var(--cut)" width={2.5} />;
   const across = (x: number) => <Line a={[x, TH, -HW]} b={[x, TH, HW]} color="var(--cut)" width={2} />;
+  const placed = span(t, 1.3, 1.8);
+  /** Where a kept face will be cut, until it is. */
+  const mark = (x: number) => <Line a={[x, TH + drop, -HW]} b={[x, TH + drop, HW]} color="#8db6ff" width={1.5} opacity={placed} dash="5 4" />;
+  // the width dimension turns with the board
+  const angle = (turn * Math.PI) / 2;
+  const turned = (x: number, z: number): V => [
+    centre + (x - centre) * Math.cos(angle) - z * Math.sin(angle) - centre * turn,
+    0,
+    (x - centre) * Math.sin(angle) + z * Math.cos(angle),
+  ];
   return (
     <>
-      {Array.from({ length: 11 }, (_, i) => (
-        <Line key={`x${i}`} a={[i - 5, 0, -3]} b={[i - 5, 0, 3]} color="var(--grid)" width={1} />
+      {Array.from({ length: 13 }, (_, i) => (
+        <Line key={`x${i}`} a={[i - 6, 0, -4]} b={[i - 6, 0, 4]} color="var(--border)" width={1} />
       ))}
-      {Array.from({ length: 7 }, (_, i) => (
-        <Line key={`z${i}`} a={[-5, 0, i - 3]} b={[5, 0, i - 3]} color="var(--grid)" width={1} />
+      {Array.from({ length: 9 }, (_, i) => (
+        <Line key={`z${i}`} a={[-6, 0, i - 4]} b={[6, 0, i - 4]} color="var(--border)" width={1} />
       ))}
-      <Label at={[-5.3, 0, -1.2]} color="var(--muted)" size={0.26}>
-        FRONT
+      <Line a={[HOME[0], 0, -4]} b={[HOME[0], 0, 4]} color="var(--muted)" width={1.5} dash="7 5" />
+      <Label at={[HOME[0], 0, -4.55]} color="var(--muted)" size={0.3}>
+        X = 0 (front)
       </Label>
 
       {/* drawn back to front: back waste, board, front waste */}
@@ -159,6 +204,21 @@ function Scene({ t }: { t: number }) {
           {t > 8.7 && w.y > 0 && kerf(UP, 0, Math.min(w.y, TH))}
         </>
       )}
+
+      {!cut1 && mark(F)}
+      {!cut2 && mark(B)}
+      <Dimension a={[HOME[0], 0, HW]} b={[F0, 0, HW]} off={[0, 0, 2.5]} color="var(--text)" opacity={placed * (1 - gone1)} beside>
+        {setback}
+      </Dimension>
+      <Dimension
+        a={turned(F, HW)}
+        b={turned(B, HW)}
+        off={[-1.3 * Math.sin(angle), 0, 1.3 * Math.cos(angle)]}
+        color="#8db6ff"
+        opacity={placed * (1 - span(t, 14.6, 15))}
+      >
+        {width}
+      </Dimension>
 
       <g opacity={wireShown}>
         <Line a={[w.x, w.y, -WZ]} b={[w.x, w.y, WZ]} color={color} width={9} opacity={0.25} />
@@ -192,7 +252,10 @@ const caption = (t: number): [number, string] =>
         ? [3, 'Then it trims the other side off the back']
         : [4, 'Turn it 90°: the trimmed faces are now the left and right sides'];
 
-export function TrimAnimation() {
+export function TrimAnimation({ spec, units }: { spec: StockTrimSpec; units: string }) {
+  const show = (v: number) => `${Math.round(v * 1000) / 1000} ${units}`;
+  const setback = show(spec.setback);
+  const width = show(spec.length);
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // with reduced motion, wait on the board laid down until Play is pressed
   const [t, setT] = useState(still ? 2 : 0);
@@ -217,8 +280,11 @@ export function TrimAnimation() {
         <b>{step}</b>
         {text}
       </div>
-      <svg viewBox="-6.2 -4.2 12.4 8.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation: a board is laid down, both sides are trimmed off with the hot wire, then it is turned 90 degrees">
-        <Scene t={t} />
+      <div className="trim-facts">
+        Set the board <b>{setback}</b> back from X = 0 · finished width <b>{width}</b>
+      </div>
+      <svg viewBox="-7.4 -4.8 14.8 9.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation: a board is laid down, both sides are trimmed off with the hot wire, then it is turned 90 degrees">
+        <Scene t={t} setback={setback} width={width} />
       </svg>
       <div className="trim-controls">
         <button onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
