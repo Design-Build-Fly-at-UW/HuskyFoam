@@ -24,6 +24,7 @@ import { Preview2D, type Layers, type Sides } from './Preview2D';
 import { Stepper } from './Stepper';
 import { stockEdit, stockSpecFor, StockTrimPanel, StockTrimView } from './StockTrim';
 import { stockTrim, type StockTrimSpec } from '../core/cut/stockTrim';
+import { TrimAnimation } from './TrimAnimation';
 import { STEPS, stagesUpTo, stepStates, type StepId } from './steps';
 import { usePresets } from './usePresets';
 
@@ -479,7 +480,10 @@ export function App() {
             </div>
             )}
             {page === 'trim' ? (
-              <StockTrimView spec={trimSpec} res={trimRes} units={machine.units} />
+              <div className="trim-stack">
+                <TrimAnimation />
+                <StockTrimView spec={trimSpec} res={trimRes} units={machine.units} />
+              </div>
             ) : view3d && page !== 'import' ? (
               <Suspense fallback={<div className="canvas-wrap"><div className="empty">Loading 3D view…</div></div>}>
                 <View3D result={visible} job={placed} machine={machine} mode={page} />
