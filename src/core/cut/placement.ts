@@ -22,7 +22,10 @@ export interface Layout {
   profileFromLeft: number;
   /** Height of the lowest profile point above the floor (Y = 0). */
   floor: number;
-  /** Foam block size: w along the chord (X), h vertical (Y), len along the wire. 0 = not set. */
+  /**
+   * Foam block size: w along the chord (X), h vertical (Y), len along the wire. w 0 = fitted to the
+   * profiles; len 0 = the profile distance; h 0 = no block.
+   */
   block: { w: number; h: number; len: number };
   /** Profiles in the block along the wire: centred, or flush with the left / right face. */
   alongWire: AlignH;
@@ -44,6 +47,9 @@ export const defaultSetback = (machine: MachinePreset) => (machine.units === 'mm
 
 /** Default face margin: 0.1 in (2.5 mm). */
 export const defaultFaceMargin = (machine: MachinePreset) => (machine.units === 'mm' ? 2.5 : 0.1);
+
+/** Room a fitted block leaves around the profiles: 0.2 in (5 mm). */
+export const defaultFitMargin = (machine: MachinePreset) => (machine.units === 'mm' ? 5 : 0.2);
 
 export const defaultLayout = (machine: MachinePreset, distance: number): Layout => ({
   profileFromLeft: (machine.carriageSpacing - distance) / 2,
@@ -128,7 +134,8 @@ export function placeLayout(job: JobSettings, root: Profile[], tip: Profile[], m
   if (!outlines.length) return done(base);
   const b0 = bounds(outlines);
 
-  const { w: bw, h: bh } = layout.block;
+  const bh = layout.block.h;
+  const bw = layout.block.w > 0 ? layout.block.w : b0.x1 - b0.x0 + 2 * defaultFitMargin(machine);
   const margin = layout.faceMargin ?? defaultFaceMargin(machine);
   const blockFor = (o: Vec2) => {
     const b = { x0: b0.x0 + o.x, x1: b0.x1 + o.x, y0: b0.y0 + o.y, y1: b0.y1 + o.y };

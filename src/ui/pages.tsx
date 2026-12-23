@@ -5,7 +5,7 @@ import type { CutPlan } from '../core/plan/model';
 import type { Rect } from '../core/plan/templates';
 import type { JobSettings, MachinePreset, MaterialPreset, SegmentOverride } from '../core/types';
 import type { KerfSide } from '../core/cut/contours';
-import { defaultFaceMargin, defaultLayout, defaultSetback, fitBlockSize, type AlignH, type AlignV, type Layout } from '../core/cut/placement';
+import { defaultFaceMargin, defaultFitMargin, defaultLayout, defaultSetback, fitBlockSize, type AlignH, type AlignV, type Layout } from '../core/cut/placement';
 import { pairColor } from './DxfPicker';
 import { NumberField, SelectField } from './Fields';
 import { PlanPanel, type Pick } from './PlanPanel';
@@ -325,7 +325,7 @@ export function SetupPage(c: PageCtx) {
 
       <section>
         <h2>Foam block ({u})</h2>
-        <NumberField label="Width (X, along the chord)" value={L.block.w} min={0} onChange={(v) => setL({ block: { ...L.block, w: v } })} />
+        <NumberField label="Width (X, along the chord)" value={L.block.w} min={0} onChange={(v) => setL({ block: { ...L.block, w: v } })} hint="0 = fitted to the profiles" />
         <NumberField label="Block thickness" value={L.block.h} min={0} onChange={(v) => setL({ block: { ...L.block, h: v } })} />
         <NumberField
           label="Length (along the wire)"
@@ -351,13 +351,13 @@ export function SetupPage(c: PageCtx) {
           onChange={(v) => setL({ faceMargin: v })}
           hint="Foam left between the profiles and the top or bottom face, or the −X / +X side, when they're set near it (not along the wire)"
         />
-        <button disabled={!outlines.length} onClick={() => setL({ block: fitBlockSize(placed, outlines, u === 'mm' ? 5 : 0.2) })}>
+        <button disabled={!outlines.length} onClick={() => setL({ block: fitBlockSize(placed, outlines, defaultFitMargin(machine)) })}>
           Fit block to profiles
         </button>
         <small className="hint">
           {blockSet
             ? `Block X ${r3(placed.block.x)} to ${r3(placed.block.x + placed.block.w)}, Y ${r3(placed.block.y)} to ${r3(placed.block.y + placed.block.h)}; faces ${r3(placed.rootFaceFromLeft)} and ${r3(placed.rootFaceFromLeft + placed.span)} from the left carriage.`
-            : 'Width or height 0 = no block: jog-through-foam checks are off.'}
+            : 'Block thickness 0 = no block: jog-through-foam checks are off.'}
         </small>
         {c.liftedTo !== null && (
           <div className="callout warn">

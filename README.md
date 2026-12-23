@@ -60,6 +60,7 @@ You only arrange the profiles relative to each other (on *Arrange Profiles*). Wh
   - vertically: profiles in the middle, or near the bottom or top face.
   - *Margin to block face* (default 0.1 in) is the foam left between the profiles and the face they're set near: top, bottom, −X or +X. Along the wire the profiles sit flush with the face.
 - *Fit block to profiles* sets the block's width to just hold both profiles (plus a margin) and its length to exactly the profile distance, since the stock is trimmed to it. The block thickness is kept.
+- A block **width of 0** (the starting value) is fitted to the profiles, with 0.2 in (5 mm) around them. A block thickness of 0 means no block.
 - **Block thickness** starts from the material (2 in by default; change it in the material editor).
 - **Shims**: Place in Machine and Export say how far above the floor the block's bottom face has to sit, so you can shim it up. If centring the profiles (or putting them against the top face) would sink the block below the floor, the profiles are raised instead, so the block rests on the floor with them still centred; a note gives their new height.
 
